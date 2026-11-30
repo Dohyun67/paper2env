@@ -1,0 +1,5 @@
+.venv/
+runs/
+workdir/
+__pycache__/
+*.egg-info/
