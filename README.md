@@ -2,18 +2,23 @@
 
 `paper2env` turns a research paper PDF into a working Docker image of the paper's software.
 
+```
+PDF --> find repo --> write Dockerfile + test --> build --> test --> image + report
+                              ^                              |
+                              +----- fix and try again ------+
+```
+
 Trying a tool from a paper usually begins with the tedious part: finding the repository,
 working out its dependencies, and getting it to build. `paper2env` does this part for you. It
-reads the PDF, finds the repository the paper announces, and then has an LLM write a Dockerfile
-and a short smoke test. After that, it builds the image and runs the test inside it. Whenever
-the build or the test fails, it sends the error back to the LLM and tries again, so the result
-is an image in which the software has actually run.
+finds the repository in the PDF, and then an LLM writes a Dockerfile and a short test. If the
+build or the test fails, the error goes back to the LLM, which corrects its answer. The result
+is therefore an image in which the software has actually run.
 
 ## How it works
 
 | Step | What happens | LLM |
 |---|---|---|
-| 1. Extract | Collect the `github.com` and `gitlab.com` URLs in the PDF and rank them. A link to a whole repository in the paper body ranks highest, especially after words such as "open source" or "available at". In contrast, links to a single file or issue, and links found only in the reference list, rank low. | no |
+| 1. Extract | Collect the `github.com` and `gitlab.com` URLs in the PDF and rank them by simple rules. | no |
 | 2. Pick | Choose the repository released by the paper's authors, not one cited as related work. | yes |
 | 3. Clone | Clone the repository and collect its build files, such as the README and the Makefile. | no |
 | 4. Plan | Write a Dockerfile and one smoke-test command that runs the tool's main function on a small input. | yes |
@@ -33,9 +38,16 @@ Each run ends with one of four results, which tell you how far it got:
 
 ## Install
 
-You need Python 3.10 or newer and `git`. In addition, `paper2env run` needs Docker and access
-to Claude, whereas `paper2env extract` needs neither. Access to Claude means one of two things:
-an Anthropic API key, or [Claude Code](https://claude.com/claude-code) installed and logged in.
+You need three things:
+
+- Python 3.10 or newer, and `git`.
+- Docker, installed and running.
+- Access to Claude, in one of two ways:
+  - an Anthropic API key, set with `export ANTHROPIC_API_KEY=sk-ant-...`, or
+  - [Claude Code](https://claude.com/claude-code), installed and logged in. `paper2env` uses
+    it whenever no key is set, so a Claude subscription is enough.
+
+Then install `paper2env`:
 
 ```sh
 sh install.sh
@@ -43,8 +55,7 @@ sh install.sh
 ```
 
 The script creates a virtual environment in `.venv` and installs `paper2env` into it, together
-with its two Python dependencies, `pypdf` and `anthropic`. It does not install Docker, so you
-have to set that up yourself.
+with its two Python dependencies, `pypdf` and `anthropic`.
 
 ## Usage
 
@@ -64,36 +75,36 @@ neither the LLM nor Docker, it is a quick way to check a paper before building a
 ### Build the software
 
 ```sh
-export ANTHROPIC_API_KEY=sk-ant-...    # leave this out to use Claude Code instead
 paper2env run papers/e9patch.pdf --out runs/e9patch
 ```
-
-If `ANTHROPIC_API_KEY` is set, `paper2env` calls Claude through the Anthropic API. Otherwise it
-calls the `claude` command of Claude Code, so a Claude subscription is enough and no key is needed.
 
 ```
 PASSED  repo=https://github.com/GJDuck/e9patch  builds=1  100.2s
 report: runs/e9patch/report.json
 ```
 
-The run leaves an image tagged `paper2env/<repository name in lower case>:latest`, so you can start using
-the tool right away:
+The run leaves an image named `paper2env/<repository name in lower case>:latest`, so you can
+start using the tool right away:
 
 ```sh
 docker run --rm -it paper2env/e9patch:latest bash
 ```
 
-The output directory, in turn, shows what happened during the run. It holds the cloned
-repository (`repo/`), the final `Dockerfile`, the log of each build attempt (`build_1.log`,
-`build_2.log`, ...), and `report.json`. The report records the result, the smoke test with its
-output, and, if the run failed, the reason.
+The output directory, in turn, shows what happened during the run:
+
+| File | Content |
+|---|---|
+| `report.json` | The result, the smoke test with its output, and, if the run failed, the reason. |
+| `Dockerfile` | The final Dockerfile. |
+| `build_1.log`, `build_2.log`, ... | The log of each build attempt. |
+| `repo/` | The cloned repository. |
 
 Use a separate `--out` directory for each paper, because an existing `repo/` inside it is
 reused as it is.
 
 | Option | Default | Meaning |
 |---|---|---|
-| `--out DIR` | `workdir` | Where the clone, the Dockerfile, the logs and the report are written. |
+| `--out DIR` | `workdir` | The output directory. |
 | `--max-iters N` | `5` | Maximum number of build attempts. |
 | `--platform P` | host platform | For example, `linux/amd64`. |
 | `--model M` | `claude-sonnet-5-5` | The Claude model to use. |
@@ -107,7 +118,8 @@ if there is neither an API key nor Claude Code, it exits with `2` before doing a
 `docker build` runs the repository's build scripts with network access, because builds have
 to download their dependencies. The smoke test, in contrast, runs with no network, with
 memory, CPU and process limits, and with no host directories mounted. Second, parts of the
-paper, the repository's build files, and the build and test output are sent to Claude, that is, to Anthropic.
+paper, the repository's build files, and the build and test output are sent to Claude, that
+is, to Anthropic.
 
 Built images stay on your machine until you remove them with `docker rmi paper2env/<name>:latest`.
 
@@ -133,7 +145,6 @@ For all ten, step 1 already ranks the right repository first.
 To run all ten, start one script:
 
 ```sh
-export ANTHROPIC_API_KEY=sk-ant-...    # leave this out to use Claude Code instead
 sh run_samples.sh
 ```
 
@@ -147,8 +158,8 @@ e9patch        PASSED  repo=https://github.com/GJDuck/e9patch  builds=1  100.2s
 ...
 ```
 
-Since every paper needs at least one Docker build, a full run takes a while. To run only
-some papers instead, pass one or more PDFs as arguments:
+A full run takes about 20 minutes on an x86-64 server, since every paper needs at least one
+Docker build. To run only some papers instead, pass one or more PDFs as arguments:
 
 ```sh
 sh run_samples.sh papers/e9patch.pdf papers/redfat.pdf
@@ -156,15 +167,19 @@ sh run_samples.sh papers/e9patch.pdf papers/redfat.pdf
 
 ## Limitations
 
+- `PASSED` means that the software built and one short test ran. It does not mean that the
+  paper's results reproduce.
+- The LLM writes the smoke test and also judges its output. A test can therefore be too easy,
+  and `PASSED` is not independent proof that the tool works.
+- The LLM's answers vary, so two runs on the same paper can need a different number of builds.
 - Only `github.com` and `gitlab.com` URLs are recognised, and they must be readable in the PDF
   text. As a result, a paper that links only a project website ends with `NO REPO`.
 - The repository is cloned at its current head, not at the commit the paper evaluated.
-- The LLM writes the smoke test and also judges its output. A test can therefore be too easy,
-  and `PASSED` is not independent proof that the tool works.
 - Each build file is cut at 6,000 characters before the LLM sees it. A long Makefile is
   therefore only partly visible.
-- `PASSED` means that the software built and one short test ran. It does not mean that the
-  paper's results reproduce.
+- Some tools run only on x86-64; among the samples these are E9Patch, RedFat and RetroWrite.
+  On an ARM machine, such as an Apple-silicon Mac, their images need emulation, which is slow
+  and has not been tested.
 
 ## Built with
 
