@@ -1,0 +1,28 @@
+{
+  "paper": "papers/retrowrite.pdf",
+  "status": "PASSED",
+  "repo_url": "https://github.com/HexHive/retrowrite",
+  "platform": "linux/amd64",
+  "iterations": [
+    {
+      "iter": 1,
+      "ok": true,
+      "timed_out": false,
+      "log_tail": "is available: 23.0.1 -> 26.3\n[notice] To update, run: pip install --upgrade pip\n\u001b[0mCollecting capstone==4.0.2\n  Downloading capstone-4.0.2-py2.py3-none-manylinux1_x86_64.whl (2.1 MB)\n     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.1/2.1 MB 10.8 MB/s eta 0:00:00\nInstalling collected packages: capstone\n  Attempting uninstall: capstone\n    Found existing installation: capstone 5.0.9\n    Uninstalling capstone-5.0.9:\n      Successfully uninstalled capstone-5.0.9\nSuccessfully installed capstone-4.0.2\n\u001b[91mWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv\n\u001b[0m\u001b[91m\n[notice] A new release of pip is available: 23.0.1 -> 26.3\n[notice] To update, run: pip install --upgrade pip\n\u001b[0m ---> Removed intermediate container cd9cd51c25f6\n ---> 10158068fd94\nStep 7/8 : RUN chmod +x /src/retrowrite\n ---> Running in b44bfa6b5b9b\n ---> Removed intermediate container b44bfa6b5b9b\n ---> f3478daf7a79\nStep 8/8 : CMD [\"python3\", \"/src/retrowrite\", \"--help\"]\n ---> Running in 1d0b30ddb1b8\n ---> Removed intermediate container 1d0b30ddb1b8\n ---> 03a8fc5144a0\nSuccessfully built 03a8fc5144a0\nSuccessfully tagged paper2env/retrowrite:latest\nDEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n            Install the buildx component to build images with BuildKit:\n            https://docs.docker.com/go/buildx/\n",
+      "test_passed": true
+    }
+  ],
+  "smoke_test": {
+    "command": "cd /tmp && printf '#include <stdio.h>\\nint add(int a,int b){return a+b;}\\nint main(int argc,char**argv){printf(\"%%d\\\\n\",add(argc,2));return 0;}\\n' > t.c && gcc -O0 -fPIC -pie -o t t.c && ./t && python3 /src/retrowrite t t.s && test -s t.s && grep -q 'main' t.s && echo SMOKE_OK",
+    "expect": "Prints '3' from the compiled test binary, retrowrite runs without a traceback and writes a non-empty symbolized assembly file t.s that contains 'main', and the final line is SMOKE_OK.",
+    "exit_code": 0,
+    "timed_out": false,
+    "output_tail": "3\nRewriting t into t.s\nIDENTIFIED IMPORTS\n.init_array frame_dummy pointer removed.\n[*] Relocations for a section that's not loaded:.rela.dyn\n[*] Relocations for a section that's not loaded:.rela.plt\n[x] Couldn't find valid section 3dd8\n[x] Couldn't find valid section 3fc0\n[x] Couldn't find valid section 3fc8\n[x] Couldn't find valid section 3fd0\n[x] Couldn't find valid section 3fd8\n[x] Couldn't find valid section 3fe0\nSMOKE_OK\n",
+    "verdict": {
+      "passed": true,
+      "reason": "The test binary printed 3, retrowrite ran with no traceback, and the chain of checks (non-empty t.s containing 'main') reached SMOKE_OK with exit code 0. The '[x] Couldn't find valid section' lines look like routine retrowrite warnings about GOT and init_array relocations on a PIE binary, not failures."
+    }
+  },
+  "failure": "",
+  "seconds": 142.2
+}

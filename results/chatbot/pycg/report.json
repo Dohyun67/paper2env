@@ -1,0 +1,21 @@
+{
+  "paper": "papers/pycg.pdf",
+  "status": "TEST FAILED",
+  "smoke_test": {
+    "command": "cd /tmp && printf 'def f():\\n    pass\\n\\ndef g():\\n    f()\\n\\ng()\\n' > m.py && pycg m.py",
+    "expect": "The command exits with status 0 and prints a JSON call graph to stdout. The graph should contain the edge \"m.g\": [\"m.f\"], and the module-level call to g should appear as \"m\": [\"m.g\"].",
+    "exit_code": 127,
+    "timed_out": false,
+    "output_tail": "sh: 1: pycg: not found\n",
+    "verdict": {
+      "passed": false,
+      "reason": "Exit code 127 with 'sh: 1: pycg: not found' means the pycg command is not installed or not on PATH. It never ran, so no JSON call graph was produced and the expected edges m.g -> m.f and m -> m.g are absent. This is an environment or command failure, not a usage/help output."
+    }
+  },
+  "build": {
+    "ok": true,
+    "timed_out": false,
+    "log_tail": "e30: Download complete\n79f4247a2db5: Verifying Checksum\necc510c1e359: Verifying Checksum\necc510c1e359: Download complete\necc510c1e359: Pull complete\n1189ef607cc6: Pull complete\n79f4247a2db5: Pull complete\ncc1cbe171e30: Pull complete\nDigest: sha256:6ff506466f8b1e981719b468cc0023b8ef000b983cdec0eafe119d01f379e31d\nStatus: Downloaded newer image for python:3.10-slim\n ---> 0f61d91517f6\nStep 2/3 : RUN pip install --no-cache-dir pycg\n ---> Running in 4f834f8c1d62\nCollecting pycg\n  Downloading pycg-0.0.8-py3-none-any.whl (56 kB)\n     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 57.0/57.0 kB 485.6 kB/s eta 0:00:00\nInstalling collected packages: pycg\nSuccessfully installed pycg-0.0.8\n\u001b[91mWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv\n\u001b[0m\u001b[91m\n[notice] A new release of pip is available: 23.0.1 -> 26.3\n[notice] To update, run: pip install --upgrade pip\n\u001b[0m ---> Removed intermediate container 4f834f8c1d62\n ---> 349ee2103f08\nStep 3/3 : WORKDIR /work\n ---> Running in fc3552e3a69a\n ---> Removed intermediate container fc3552e3a69a\n ---> df947c12850d\nSuccessfully built df947c12850d\nSuccessfully tagged baseline/pycg:latest\nDEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n            Install the buildx component to build images with BuildKit:\n            https://docs.docker.com/go/buildx/\n"
+  },
+  "seconds": 53.5
+}

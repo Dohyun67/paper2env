@@ -1,0 +1,36 @@
+{
+  "paper": "scalpel.pdf",
+  "status": "PASSED",
+  "repo_url": "https://github.com/SMAT-Lab/Scalpel",
+  "platform": "linux/amd64",
+  "iterations": [
+    {
+      "iter": 1,
+      "ok": true,
+      "timed_out": false,
+      "log_tail": "17 kB)\nDownloading pluggy-1.6.0-py3-none-any.whl (20 kB)\nDownloading attrs-26.1.0-py3-none-any.whl (67 kB)\nDownloading exceptiongroup-1.3.2-py3-none-any.whl (16 kB)\nDownloading tomli-2.5.0-py3-none-any.whl (14 kB)\nDownloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)\nDownloading iniconfig-2.1.0-py3-none-any.whl (6.0 kB)\nDownloading packaging-26.3-py3-none-any.whl (129 kB)\nInstalling collected packages: typing-extensions, tomli, pluggy, packaging, iniconfig, attrs, exceptiongroup, pytest\n\nSuccessfully installed attrs-26.1.0 exceptiongroup-1.3.2 iniconfig-2.1.0 packaging-26.3 pluggy-1.6.0 pytest-7.2.2 tomli-2.5.0 typing-extensions-4.16.0\n\u001b[91mWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.\n\u001b[0m ---> Removed intermediate container 0bb0b260deee\n ---> 391ee3aabbe7\nStep 7/7 : WORKDIR /work\n ---> Running in 8baf4d5b486e\n ---> Removed intermediate container 8baf4d5b486e\n ---> 326434b6c460\nSuccessfully built 326434b6c460\nSuccessfully tagged paper2env/scalpel:latest\nDEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n            Install the buildx component to build images with BuildKit:\n            https://docs.docker.com/go/buildx/\n",
+      "test_passed": false,
+      "diagnosis": "`pip install /src` succeeded but installed no runtime dependencies. pyproject.toml has a `[project]` table with no `dependencies` and no `dynamic`. Setuptools therefore takes metadata from pyproject (package 'Scalpel' 0.0.1) and ignores `install_requires` in setup.py. So astor, networkx, and the others were never installed, and `import scalpel.cfg` fails on `import astor`. The fix is to install the runtime dependencies explicitly, using the versions from requirements.txt and setup.py. I left out the docs and lint tools and the `dataclasses` backport, which is not needed on Python 3.9."
+    },
+    {
+      "iter": 2,
+      "ok": true,
+      "timed_out": false,
+      "log_tail": "17 kB)\nDownloading pluggy-1.6.0-py3-none-any.whl (20 kB)\nDownloading attrs-26.1.0-py3-none-any.whl (67 kB)\nDownloading exceptiongroup-1.3.2-py3-none-any.whl (16 kB)\nDownloading tomli-2.5.0-py3-none-any.whl (14 kB)\nDownloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)\nDownloading iniconfig-2.1.0-py3-none-any.whl (6.0 kB)\nDownloading packaging-26.3-py3-none-any.whl (129 kB)\nInstalling collected packages: typing-extensions, tomli, pluggy, packaging, iniconfig, attrs, exceptiongroup, pytest\n\nSuccessfully installed attrs-26.1.0 exceptiongroup-1.3.2 iniconfig-2.1.0 packaging-26.3 pluggy-1.6.0 pytest-7.2.2 tomli-2.5.0 typing-extensions-4.16.0\n\u001b[91mWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.\n\u001b[0m ---> Removed intermediate container 72a9bc824a99\n ---> 9edd5f9001b7\nStep 7/7 : WORKDIR /work\n ---> Running in 867947adba89\n ---> Removed intermediate container 867947adba89\n ---> 9153ecef2158\nSuccessfully built 9153ecef2158\nSuccessfully tagged paper2env/scalpel:latest\nDEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n            Install the buildx component to build images with BuildKit:\n            https://docs.docker.com/go/buildx/\n",
+      "test_passed": true
+    }
+  ],
+  "smoke_test": {
+    "command": "python -c \"from scalpel.cfg import CFGBuilder; src='def f(x):\\n    if x > 1:\\n        y = 1\\n    else:\\n        y = 2\\n    for i in range(3):\\n        y += i\\n    return y\\n'; cfg = CFGBuilder().build_from_src('m', src); blocks = list(cfg.get_all_blocks()) if hasattr(cfg, 'get_all_blocks') else list(cfg); fc = list(cfg.functioncfgs.keys()); print('blocks', len(blocks), 'funcs', fc); assert len(blocks) >= 1 and fc\"",
+    "expect": "Exit code 0 and a printed line like \"blocks N funcs [...]\" with N >= 1 and a non-empty function-CFG list containing f's entry, with no traceback.",
+    "exit_code": 0,
+    "timed_out": false,
+    "output_tail": "blocks 1 funcs [(1, 'f')]\n",
+    "verdict": {
+      "passed": true,
+      "reason": "Exit code 0 and the output 'blocks 1 funcs [(1, 'f')]' matches the expected format. N=1 satisfies N >= 1, the function-CFG list is non-empty and contains f's entry, and there is no traceback."
+    }
+  },
+  "failure": "",
+  "seconds": 202.4
+}

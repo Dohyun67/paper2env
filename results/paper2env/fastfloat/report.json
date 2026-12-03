@@ -1,0 +1,28 @@
+{
+  "paper": "papers/fastfloat.pdf",
+  "status": "PASSED",
+  "repo_url": "https://github.com/fastfloat/fast_float",
+  "platform": "linux/amd64",
+  "iterations": [
+    {
+      "iter": 1,
+      "ok": true,
+      "timed_out": false,
+      "log_tail": " FASTFLOAT_BENCHMARKS to ON to build benchmarks (assumes C++17).\n-- Configuring done (0.3s)\n-- Generating done (0.0s)\n-- Build files have been written to: /tmp/build\n-- Install configuration: \"Release\"\n-- Installing: /usr/local/include/fast_float\n-- Installing: /usr/local/include/fast_float/float_common.h\n-- Installing: /usr/local/include/fast_float/bigint.h\n-- Installing: /usr/local/include/fast_float/digit_comparison.h\n-- Installing: /usr/local/include/fast_float/fast_float.h\n-- Installing: /usr/local/include/fast_float/parse_number.h\n-- Installing: /usr/local/include/fast_float/decimal_to_binary.h\n-- Installing: /usr/local/include/fast_float/fast_table.h\n-- Installing: /usr/local/include/fast_float/ascii_number.h\n-- Installing: /usr/local/include/fast_float/constexpr_feature_detect.h\n-- Installing: /usr/local/share/cmake/FastFloat/FastFloatConfig.cmake\n-- Installing: /usr/local/share/cmake/FastFloat/FastFloatConfigVersion.cmake\n-- Installing: /usr/local/share/cmake/FastFloat/fast_float-targets.cmake\n ---> Removed intermediate container 2bb56ecadda8\n ---> e63f4111c464\nStep 7/7 : CMD [\"/bin/bash\"]\n ---> Running in 42eb5d105bab\n ---> Removed intermediate container 42eb5d105bab\n ---> 4f13bd5ec4e5\nSuccessfully built 4f13bd5ec4e5\nSuccessfully tagged paper2env/fast_float:latest\nDEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n            Install the buildx component to build images with BuildKit:\n            https://docs.docker.com/go/buildx/\n",
+      "test_passed": true
+    }
+  ],
+  "smoke_test": {
+    "command": "printf '#include \"fast_float/fast_float.h\"\\n#include <iostream>\\n#include <string>\\nint main(){std::string s=\"3.1416 xyz\";double d=0;auto a=fast_float::from_chars(s.data(),s.data()+s.size(),d);std::string t=\"-42\";int i=0;auto b=fast_float::from_chars(t.data(),t.data()+t.size(),i);if(a.ec!=std::errc()||b.ec!=std::errc())return 1;std::cout<<d<<\" \"<<(a.ptr-s.data())<<\" \"<<i<<std::endl;return 0;}\\n' | g++ -std=c++11 -I/src/include -x c++ - -o /tmp/t && /tmp/t",
+    "expect": "Exit code 0 and stdout exactly `3.1416 6 -42` (double parsed from \"3.1416 xyz\", parser stops after 6 chars, integer -42 parsed).",
+    "exit_code": 0,
+    "timed_out": false,
+    "output_tail": "3.1416 6 -42\n",
+    "verdict": {
+      "passed": true,
+      "reason": "Exit code was 0 and stdout was exactly `3.1416 6 -42`, as expected. The double parsed from \"3.1416 xyz\" stopped after 6 characters, and the integer -42 parsed correctly. There were no errors in the output."
+    }
+  },
+  "failure": "",
+  "seconds": 92.5
+}

@@ -1,0 +1,21 @@
+{
+  "paper": "papers/fastfloat.pdf",
+  "status": "PASSED",
+  "smoke_test": {
+    "command": "g++ -O2 -std=c++17 /opt/test.cpp -o /tmp/t && /tmp/t",
+    "expect": "The program compiles without errors and prints 0.20000000000000001 (the nearest double to 0.2, about 0.2000000000000000111) with exit code 0.",
+    "exit_code": 0,
+    "timed_out": false,
+    "output_tail": "0.20000000000000001\n",
+    "verdict": {
+      "passed": true,
+      "reason": "Exit code 0 and the output 0.20000000000000001 matches the expected value (nearest double to 0.2). No errors appear in the output."
+    }
+  },
+  "build": {
+    "ok": true,
+    "timed_out": false,
+    "log_tail": "d any commits you make in this\nstate without impacting any branches by switching back to a branch.\n\nIf you want to create a new branch to retain commits you create, you may\ndo so (now or later) by using -c with the switch command. Example:\n\n  git switch -c <new-branch-name>\n\nOr undo this operation with:\n\n  git switch -\n\nTurn off this advice by setting config variable advice.detachedHead to false\n\n\u001b[0m ---> Removed intermediate container e2c64a6629e4\n ---> 90459c35eab5\nStep 5/7 : RUN printf '%s\\n'  '#include \"fast_float/fast_float.h\"'  '#include <cstdio>'  '#include <cstring>'  '#include <system_error>'  'int main() {'  '  const char *s = \"0.2\";'  '  double x;'  '  auto r = fast_float::from_chars(s, s + strlen(s), x);'  '  if (r.ec != std::errc()) { std::puts(\"parse failed\"); return 1; }'  '  std::printf(\"%.17g\\n\", x);'  '  return 0;'  '}' > /opt/test.cpp\n ---> Running in b1e1ee550ec0\n ---> Removed intermediate container b1e1ee550ec0\n ---> 594708702dc6\nStep 6/7 : WORKDIR /opt\n ---> Running in 1b2af7994fff\n ---> Removed intermediate container 1b2af7994fff\n ---> 815b4025b67e\nStep 7/7 : CMD [\"/bin/bash\"]\n ---> Running in 49fad089fd52\n ---> Removed intermediate container 49fad089fd52\n ---> afbbeaba16ac\nSuccessfully built afbbeaba16ac\nSuccessfully tagged baseline/fastfloat:latest\nDEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n            Install the buildx component to build images with BuildKit:\n            https://docs.docker.com/go/buildx/\n"
+  },
+  "seconds": 163.7
+}

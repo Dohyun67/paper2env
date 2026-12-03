@@ -1,0 +1,28 @@
+{
+  "paper": "papers/slither.pdf",
+  "status": "PASSED",
+  "repo_url": "https://github.com/crytic/slither",
+  "platform": "linux/amd64",
+  "iterations": [
+    {
+      "iter": 1,
+      "ok": true,
+      "timed_out": false,
+      "log_tail": "\u001b[0m\u001b[91m\n +\u001b[0m\u001b[91m \u001b[0m\u001b[91mtyping-extensions==\u001b[0m\u001b[91m4.16.0\u001b[0m\u001b[91m\n \u001b[0m\u001b[91m+ \u001b[0m\u001b[91mtyping-inspection\u001b[0m\u001b[91m==0.4\u001b[0m\u001b[91m.2\u001b[0m\u001b[91m\n +\u001b[0m\u001b[91m \u001b[0m\u001b[91murllib3==\u001b[0m\u001b[91m2.7.\u001b[0m\u001b[91m0\n \u001b[0m\u001b[91m+ \u001b[0m\u001b[91mwcwidth\u001b[0m\u001b[91m==0.8\u001b[0m\u001b[91m.2\n\u001b[0m\u001b[91m +\u001b[0m\u001b[91m web3==7.16.0\n +\u001b[0m\u001b[91m websockets==15\u001b[0m\u001b[91m.0.\u001b[0m\u001b[91m1\n \u001b[0m\u001b[91m+ yarl\u001b[0m\u001b[91m==1\u001b[0m\u001b[91m.24.\u001b[0m\u001b[91m5\n\u001b[0m ---> Removed intermediate container 74d59105b2af\n ---> 0a3cd8f62f26\nStep 8/11 : ENV PATH=\"/app/bin:${PATH}\"\n ---> Running in 7ad0eb99fb30\n ---> Removed intermediate container 7ad0eb99fb30\n ---> 1ffb61f8d57c\nStep 9/11 : RUN solc-select use 0.8.19 --always-install     && solc --version\n ---> Running in 3d9206e32fa9\nInstalling solc '0.8.19'...\nVersion '0.8.19' installed.\nSwitched global version to 0.8.19\nsolc, the solidity compiler commandline interface\nVersion: 0.8.19+commit.7dd6d404.Linux.g++\n ---> Removed intermediate container 3d9206e32fa9\n ---> 47309dc41c1e\nStep 10/11 : WORKDIR /work\n ---> Running in d19ec30eb72b\n ---> Removed intermediate container d19ec30eb72b\n ---> 32ed56fe5fc2\nStep 11/11 : CMD [\"/bin/bash\"]\n ---> Running in 6b7899230520\n ---> Removed intermediate container 6b7899230520\n ---> aa7142a6f11d\nSuccessfully built aa7142a6f11d\nSuccessfully tagged paper2env/slither:latest\nDEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n            Install the buildx component to build images with BuildKit:\n            https://docs.docker.com/go/buildx/\n",
+      "test_passed": true
+    }
+  ],
+  "smoke_test": {
+    "command": "mkdir -p /tmp/t && printf 'pragma solidity 0.8.19;\\ncontract A {\\n  function kill() public {\\n    selfdestruct(payable(msg.sender));\\n  }\\n}\\n' > /tmp/t/A.sol && slither /tmp/t/A.sol 2>&1 | tee /tmp/out.txt | grep -i 'destruct'",
+    "expect": "Slither compiles the tiny contract with the pre-installed solc 0.8.19 and prints a detector finding, for example 'A.kill() (A.sol#3-5) allows anyone to destruct the contract' from the suicidal detector. The grep matches, so the command exits 0.",
+    "exit_code": 0,
+    "timed_out": false,
+    "output_tail": "Warning: \"selfdestruct\" has been deprecated. The underlying opcode will eventually undergo breaking changes, and its use is not recommended.\n4 |     selfdestruct(payable(msg.sender));\nA.kill() (../tmp/t/A.sol#3-5) allows anyone to destruct the contract\n",
+    "verdict": {
+      "passed": true,
+      "reason": "Slither compiled the contract and the suicidal detector printed the expected finding 'A.kill() (../tmp/t/A.sol#3-5) allows anyone to destruct the contract'. The only other matching line is a solc deprecation warning for selfdestruct, which is benign. Exit code 0 is consistent with the output."
+    }
+  },
+  "failure": "",
+  "seconds": 135.1
+}

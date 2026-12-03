@@ -1,0 +1,21 @@
+{
+  "paper": "papers/agentless.pdf",
+  "status": "PASSED",
+  "smoke_test": {
+    "command": "cd /opt/Agentless && python agentless/fl/localize.py --help | head -n 20",
+    "expect": "The command exits with status 0 and prints the argparse usage text for the localization script. The text lists options such as --file_level, --related_level, --fine_grain_line_level, --output_folder and --top_n. There should be no ImportError or ModuleNotFoundError traceback. No API key is needed for this check.",
+    "exit_code": 0,
+    "timed_out": false,
+    "output_tail": "usage: localize.py [-h] --output_folder OUTPUT_FOLDER\n                   [--output_file OUTPUT_FILE] [--start_file START_FILE]\n                   [--file_level] [--related_level] [--fine_grain_line_level]\n                   [--top_n TOP_N] [--temperature TEMPERATURE]\n                   [--num_samples NUM_SAMPLES] [--compress]\n                   [--compress_assign]\n                   [--compress_assign_total_lines COMPRESS_ASSIGN_TOTAL_LINES]\n                   [--compress_assign_prefix_lines COMPRESS_ASSIGN_PREFIX_LINES]\n                   [--compress_assign_suffix_lines COMPRESS_ASSIGN_SUFFIX_LINES]\n                   [--merge] [--add_space] [--no_line_number]\n                   [--sticky_scroll] [--related_level_separate_file]\n                   [--context_window CONTEXT_WINDOW] [--keep_old_order]\n                   [--irrelevant] [--direct_edit_loc]\n                   [--num_threads NUM_THREADS] [--target_id TARGET_ID]\n                   [--skip_existing] [--mock]\n                   [--model {gpt-4o-2024-05-13,deepseek-coder,gpt-4o-mini-2024-07-18,claude-3-5-sonnet-20241022}]\n                   [--backend {openai,deepseek,anthropic}]\n                   [--dataset {princeton-nlp/SWE-bench_Lite,princeton-nlp/SWE-bench_Verified}]\n\noptions:\n",
+    "verdict": {
+      "passed": true,
+      "reason": "Exit code 0 and argparse usage text printed, listing --file_level, --related_level, --fine_grain_line_level, --output_folder and --top_n. No ImportError or ModuleNotFoundError traceback appeared. The output tail ends at 'options:' because of head -n 20, which is expected truncation."
+    }
+  },
+  "build": {
+    "ok": true,
+    "timed_out": false,
+    "log_tail": "ex-2026.11.25 requests-2.34.2 rich-15.0.0 setuptools-84.2.1 shellingham-1.5.4 smmap-5.0.3 sniffio-1.3.1 soupsieve-4.1.3 sqlalchemy-2.1.9 swebench-5.0.2 synchronicity-0.12.7 tenacity-9.2.1 tiktoken-0.14.0 tinytag-2.3.2 toml-0.10.2 tqdm-4.70.1 truststore-0.10.5 typer-0.29.3 types-certifi-2021.10.8.3 types-toml-0.10.8.20260518 typing-extensions-4.16.0 typing-inspect-0.9.0 typing-inspection-0.4.5 tzdata-2026.6 unidiff-1.0.1 urllib3-2.8.0 virtualenv-21.15.13 watchfiles-1.3.0 wrapt-2.5.2 xxhash-4.1.0 yarl-1.25.1\n\u001b[91mWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.\n\u001b[0m ---> Removed intermediate container 7c0adfd551ee\n ---> 4edc07014f97\nStep 7/8 : ENV PYTHONPATH=/opt/Agentless\n ---> Running in c86ad1303dc8\n ---> Removed intermediate container c86ad1303dc8\n ---> 323d99ecf9c6\nStep 8/8 : CMD [\"bash\"]\n ---> Running in 357510527c25\n ---> Removed intermediate container 357510527c25\n ---> 28034a43f319\nSuccessfully built 28034a43f319\nSuccessfully tagged baseline/agentless:latest\nDEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n            Install the buildx component to build images with BuildKit:\n            https://docs.docker.com/go/buildx/\n"
+  },
+  "seconds": 350.5
+}

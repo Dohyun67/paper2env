@@ -1,0 +1,21 @@
+{
+  "paper": "papers/simdjson.pdf",
+  "status": "PASSED",
+  "smoke_test": {
+    "command": "check",
+    "expect": "Exit code 0 and a single line of the form '800 <implementation>', where the implementation name is the SIMD backend simdjson selected at runtime (e.g. 'haswell', 'icelake', 'westmere', 'arm64' or 'fallback'). The 800 shows the JSON was parsed and the Width field read correctly.",
+    "exit_code": 0,
+    "timed_out": false,
+    "output_tail": "800 haswell\n",
+    "verdict": {
+      "passed": true,
+      "reason": "Exit code 0 and output is a single line '800 haswell', matching the expected format: 800 confirms the JSON was parsed and Width read, and 'haswell' is a valid simdjson implementation name. No errors shown."
+    }
+  },
+  "build": {
+    "ok": true,
+    "timed_out": false,
+    "log_tail": "djson-config.cmake\n-- Installing: /usr/local/lib/cmake/simdjson/simdjson-config-version.cmake\n-- Installing: /usr/local/lib/cmake/simdjson/simdjsonTargets.cmake\n-- Installing: /usr/local/lib/cmake/simdjson/simdjsonTargets-release.cmake\n-- Installing: /usr/local/lib/pkgconfig/simdjson.pc\n ---> Removed intermediate container 4148525138c9\n ---> da847c2981ec\nStep 6/8 : WORKDIR /work\n ---> Running in dff540c763be\n ---> Removed intermediate container dff540c763be\n ---> 0d62535f48bc\nStep 7/8 : RUN printf '%s\\n'   '#include \"simdjson.h\"'   '#include <iostream>'   'int main() {'   '  simdjson::ondemand::parser parser;'   '  simdjson::padded_string json(std::string_view(R\"({\"Width\":800,\"Height\":600,\"array\":[116,943,234]})\"));'   '  auto doc = parser.iterate(json);'   '  int64_t w = doc[\"Width\"];'   '  std::cout << w << \" \" << simdjson::get_active_implementation()->name() << std::endl;'   '  return 0;'   '}' > check.cpp  && g++ -std=c++17 -O2 check.cpp -o /usr/local/bin/check -lsimdjson\n ---> Running in 8547fbdb513c\n ---> Removed intermediate container 8547fbdb513c\n ---> 93d6b0806b34\nStep 8/8 : CMD [\"/bin/bash\"]\n ---> Running in b9f94600616f\n ---> Removed intermediate container b9f94600616f\n ---> 3551656a3420\nSuccessfully built 3551656a3420\nSuccessfully tagged baseline/simdjson:latest\nDEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n            Install the buildx component to build images with BuildKit:\n            https://docs.docker.com/go/buildx/\n"
+  },
+  "seconds": 224.5
+}

@@ -1,0 +1,21 @@
+{
+  "paper": "papers/retrowrite.pdf",
+  "status": "PASSED",
+  "smoke_test": {
+    "command": "cd /tmp && printf '#include <stdio.h>\\nint main(){puts(\"retrowrite-ok\");return 0;}\\n' > t.c && gcc -fPIE -pie -fcf-protection=none -o t t.c && python3 /opt/retrowrite/retrowrite t t.s && gcc t.s -o t2 -pie && ./t2",
+    "expect": "RetroWrite runs without a Python traceback and writes t.s (reassembleable assembly). That file assembles with gcc, and running the rewritten binary ./t2 prints 'retrowrite-ok'.",
+    "exit_code": 0,
+    "timed_out": false,
+    "output_tail": "Rewriting t into t.s\nIDENTIFIED IMPORTS\n.init_array frame_dummy pointer removed.\n[*] Relocations for a section that's not loaded:.rela.dyn\n[*] Relocations for a section that's not loaded:.rela.plt\n[x] Couldn't find valid section 3dc0\n[x] Couldn't find valid section 3fd8\n[x] Couldn't find valid section 3fe0\n[x] Couldn't find valid section 3fe8\n[x] Couldn't find valid section 3ff0\n[x] Couldn't find valid section 3ff8\nretrowrite-ok\n",
+    "verdict": {
+      "passed": true,
+      "reason": "Exit code 0, no Python traceback, and the rewritten binary t2 assembled and printed 'retrowrite-ok'. The '[x] Couldn't find valid section' and 'not loaded' lines are RetroWrite's usual relocation warnings and did not stop the rewrite."
+    }
+  },
+  "build": {
+    "ok": true,
+    "timed_out": false,
+    "log_tail": "\nCollecting pyelftools\n  Downloading pyelftools-0.32-py3-none-any.whl (188 kB)\nCollecting capstone>=4.0.2\n  Downloading capstone-5.0.9-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (1.5 MB)\nCollecting intervaltree\n  Downloading intervaltree-3.2.1-py2.py3-none-any.whl (25 kB)\nCollecting importlib-resources; python_version < \"3.9\"\n  Downloading importlib_resources-6.4.5-py3-none-any.whl (36 kB)\nCollecting sortedcontainers\n  Downloading sortedcontainers-2.4.0-py2.py3-none-any.whl (29 kB)\nCollecting zipp>=3.1.0; python_version < \"3.10\"\n  Downloading zipp-3.20.2-py3-none-any.whl (9.2 kB)\nInstalling collected packages: archinfo, pyelftools, zipp, importlib-resources, capstone, sortedcontainers, intervaltree\nSuccessfully installed archinfo-9.1.11752 capstone-5.0.9 importlib-resources-6.4.5 intervaltree-3.2.1 pyelftools-0.32 sortedcontainers-2.4.0 zipp-3.20.2\n ---> Removed intermediate container 90032b04cc73\n ---> 5d435cdcae42\nStep 7/8 : ENV PATH=\"/opt/retrowrite:${PATH}\"\n ---> Running in 774f88a6353f\n ---> Removed intermediate container 774f88a6353f\n ---> 3ac126c14bb2\nStep 8/8 : CMD [\"/bin/bash\"]\n ---> Running in 454ba30b0549\n ---> Removed intermediate container 454ba30b0549\n ---> 87ed85b3157b\nSuccessfully built 87ed85b3157b\nSuccessfully tagged baseline/retrowrite:latest\nDEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n            Install the buildx component to build images with BuildKit:\n            https://docs.docker.com/go/buildx/\n"
+  },
+  "seconds": 266.7
+}

@@ -1,0 +1,21 @@
+{
+  "paper": "papers/slither.pdf",
+  "status": "PASSED",
+  "smoke_test": {
+    "command": "slither /work/Vuln.sol --detect reentrancy-eth",
+    "expect": "Slither compiles the contract with solc 0.8.19 and prints a 'Reentrancy in Vuln.withdraw()' finding (reentrancy-eth) that mentions the external call msg.sender.call{value: ...} and the state variable balances written after it. It ends with a line like 'Vuln.sol analyzed (1 contracts with 1 detectors), 1 result(s) found'. Slither exits with a non-zero status when it finds issues, so that is expected. A Python traceback or a solc error means the build is broken.",
+    "exit_code": 255,
+    "timed_out": false,
+    "output_tail": "Multiple frameworks detected: solc, Solc-json. Using solc (highest priority). Use --compile-force-framework to override.\n'solc --version' running\n'solc /work/Vuln.sol --combined-json abi,ast,bin,bin-runtime,srcmap,srcmap-runtime,userdoc,devdoc,hashes --allow-paths .,/work' running\nINFO:Detectors:\nDetector: reentrancy-eth\nReentrancy in Vuln.withdraw() (Vuln.sol#6-10):\n\tExternal calls:\n\t- (ok,None) = msg.sender.call{value: balances[msg.sender]}() (Vuln.sol#7)\n\tState variables written after the call(s):\n\t- balances[msg.sender] = 0 (Vuln.sol#9)\n\tVuln.balances (Vuln.sol#4) can be used in cross function reentrancies:\n\t- Vuln.balances (Vuln.sol#4)\n\t- Vuln.deposit() (Vuln.sol#5)\n\t- Vuln.withdraw() (Vuln.sol#6-10)\nReference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-1\nINFO:Slither:/work/Vuln.sol analyzed (1 contracts with 1 detectors), 1 result(s) found\n",
+    "verdict": {
+      "passed": true,
+      "reason": "Slither compiled the contract with solc and printed the expected 'Reentrancy in Vuln.withdraw()' reentrancy-eth finding. It names the external call msg.sender.call{value: ...} and the write to balances after it. It ended with 'analyzed (1 contracts with 1 detectors), 1 result(s) found'. Exit code 255 is non-zero because issues were found, which is expected, and there is no traceback or solc error."
+    }
+  },
+  "build": {
+    "ok": true,
+    "timed_out": false,
+    "log_tail": " is available: 24.0 -> 26.3\n[notice] To update, run: pip install --upgrade pip\n\u001b[0m ---> Removed intermediate container 72e54b759d6c\n ---> a3cf6803d43c\nStep 5/8 : RUN solc-select install 0.8.19 && solc-select use 0.8.19\n ---> Running in 15eff8c2568c\nInstalling solc '0.8.19'...\nVersion '0.8.19' installed.\nSwitched global version to 0.8.19\n ---> Removed intermediate container 15eff8c2568c\n ---> a45663b8b890\nStep 6/8 : RUN mkdir -p /work && printf '%s\\n'   '// SPDX-License-Identifier: MIT'   'pragma solidity ^0.8.19;'   'contract Vuln {'   '  mapping(address => uint) public balances;'   '  function deposit() public payable { balances[msg.sender] += msg.value; }'   '  function withdraw() public {'   '    (bool ok,) = msg.sender.call{value: balances[msg.sender]}(\"\");'   '    require(ok);'   '    balances[msg.sender] = 0;'   '  }'   '}' > /work/Vuln.sol\n ---> Running in 173afeeac589\n ---> Removed intermediate container 173afeeac589\n ---> 44b6bc27cadc\nStep 7/8 : WORKDIR /work\n ---> Running in 50450865943a\n ---> Removed intermediate container 50450865943a\n ---> c6427a84a50e\nStep 8/8 : CMD [\"slither\", \"--help\"]\n ---> Running in e1ff14f8d482\n ---> Removed intermediate container e1ff14f8d482\n ---> 53bf54366d22\nSuccessfully built 53bf54366d22\nSuccessfully tagged baseline/slither:latest\nDEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n            Install the buildx component to build images with BuildKit:\n            https://docs.docker.com/go/buildx/\n"
+  },
+  "seconds": 235.8
+}

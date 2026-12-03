@@ -165,6 +165,9 @@ Docker build. To run only some papers instead, pass one or more PDFs as argument
 sh run_samples.sh papers/e9patch.pdf papers/redfat.pdf
 ```
 
+The results of one full run, with the report and the Dockerfile of every paper, are in
+[`results/`](results/).
+
 ## Limitations
 
 - `PASSED` means that the software built and one short test ran. It does not mean that the
@@ -177,7 +180,7 @@ sh run_samples.sh papers/e9patch.pdf papers/redfat.pdf
 - The repository is cloned at its current head, not at the commit the paper evaluated.
 - Each build file is cut at 6,000 characters before the LLM sees it. A long Makefile is
   therefore only partly visible.
-- Some tools run only on x86-64; among the samples these are E9Patch, RedFat and RetroWrite.
+- Some tools run only on x86-64; among the samples these are E9Patch and RedFat.
   On an ARM machine, such as an Apple-silicon Mac, their images need emulation, which is slow
   and has not been tested.
 

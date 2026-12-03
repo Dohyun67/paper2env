@@ -1,0 +1,28 @@
+{
+  "paper": "papers/agentless.pdf",
+  "status": "PASSED",
+  "repo_url": "https://github.com/OpenAutoCoder/Agentless",
+  "platform": "linux/amd64",
+  "iterations": [
+    {
+      "iter": 1,
+      "ok": true,
+      "timed_out": false,
+      "log_tail": "row-26.0.1 pydantic-2.14.4 pydantic-core-2.50.5 pygments-2.21.0 python-dateutil-4.0.0 python-discovery-1.9.7 python-dotenv-1.2.4 regex-2026.11.25 requests-2.34.2 rich-15.0.0 setuptools-84.2.1 shellingham-1.5.4 smmap-5.0.3 sniffio-1.3.1 soupsieve-4.1.3 sqlalchemy-2.1.9 swebench-5.0.2 synchronicity-0.12.7 tenacity-9.2.1 tiktoken-0.14.0 tinytag-2.3.2 toml-0.10.2 tqdm-4.70.1 truststore-0.10.5 typer-0.29.3 types-certifi-2021.10.8.3 types-toml-0.10.8.20260518 typing-extensions-4.16.0 typing-inspect-0.9.0 typing-inspection-0.4.5 tzdata-2026.6 unidiff-1.0.1 urllib3-2.8.0 virtualenv-21.15.13 watchfiles-1.3.0 wrapt-2.5.2 xxhash-4.1.0 yarl-1.25.1\n\u001b[91mWARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.\n\u001b[0m ---> Removed intermediate container a46a457d57a6\n ---> df66fba99ca9\nStep 7/7 : ENV PYTHONPATH=/src\n ---> Running in 067e0ecae06b\n ---> Removed intermediate container 067e0ecae06b\n ---> c461ab074022\nSuccessfully built c461ab074022\nSuccessfully tagged paper2env/agentless:latest\nDEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n            Install the buildx component to build images with BuildKit:\n            https://docs.docker.com/go/buildx/\n",
+      "test_passed": true
+    }
+  ],
+  "smoke_test": {
+    "command": "cd /src && printf 'class Bar:\\n    def baz(self):\\n        return 1\\n\\ndef foo(x):\\n    return x + 1\\n' > /tmp/t.py && python -c \"from get_repo_structure.get_repo_structure import parse_python_file as p; r=p('/tmp/t.py'); s=str(r); print(r); assert 'foo' in s and 'Bar' in s and 'baz' in s; print('SMOKE_OK')\"",
+    "expect": "Prints the parsed structure (classes with Bar/baz, functions with foo) followed by SMOKE_OK, exit code 0.",
+    "exit_code": 0,
+    "timed_out": false,
+    "output_tail": "([{'name': 'Bar', 'start_line': 1, 'end_line': 3, 'text': ['class Bar:', '    def baz(self):', '        return 1'], 'methods': [{'name': 'baz', 'start_line': 2, 'end_line': 3, 'text': ['    def baz(self):', '        return 1']}]}], [{'name': 'foo', 'start_line': 5, 'end_line': 6, 'text': ['def foo(x):', '    return x + 1']}], ['class Bar:', '    def baz(self):', '        return 1', '', 'def foo(x):', '    return x + 1'])\nSMOKE_OK\n",
+    "verdict": {
+      "passed": true,
+      "reason": "Exit code 0. The output shows the parsed structure with class Bar and its method baz, plus function foo, followed by SMOKE_OK. This matches the expected output, and no errors appear."
+    }
+  },
+  "failure": "",
+  "seconds": 220.8
+}

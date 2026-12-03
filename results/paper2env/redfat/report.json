@@ -1,0 +1,36 @@
+{
+  "paper": "papers/redfat.pdf",
+  "status": "PASSED",
+  "repo_url": "https://github.com/GJDuck/RedFat",
+  "platform": "linux/amd64",
+  "iterations": [
+    {
+      "iter": 1,
+      "ok": true,
+      "timed_out": false,
+      "log_tail": " -std=c++11  -DVERSION=`cat VERSION` -o redfat.bin -O2 redfat.bin.cpp \nstrip redfat.bin\ng++ -std=c++11  -fPIC -shared -o RedFatPlugin.so RedFatPlugin.cpp \\\n        -I E9PATCH/src/e9tool/ -O2\nstrip RedFatPlugin.so\nE9PATCH/e9compile.sh redfat-rt.cpp -std=c++11 -I runtime/ \\\n        -I E9PATCH/src/e9patch/ -I E9PATCH/examples/ -Os -fno-exceptions\ng++ -fno-stack-protector -fno-builtin -fno-exceptions -fpie -O2 -Wno-unused-function -U_FORTIFY_SOURCE -mno-mmx -mno-sse -mno-avx -mno-avx2 -mno-avx512f -msoft-float -mstringop-strategy=loop -fno-tree-vectorize -fomit-frame-pointer -I examples/ -c -Wall -std=c++11 -I runtime/ -I E9PATCH/src/e9patch/ -I E9PATCH/examples/ -Os -fno-exceptions ./redfat-rt.cpp\ng++ redfat-rt.o -o redfat-rt -pie -nostdlib -Wl,-z -Wl,max-page-size=4096 -Wl,-z -Wl,norelro -Wl,-z -Wl,stack-size=0 -Wl,--export-dynamic -Wl,--entry=0x0 -Wl,--strip-all\n./build.sh: done!\n ---> Removed intermediate container d1cf039bac87\n ---> 6c4bce1fdd6f\nStep 7/8 : ENV LD_LIBRARY_PATH=/src\n ---> Running in bd2a98d2e6f0\n ---> Removed intermediate container bd2a98d2e6f0\n ---> ec173224c127\nStep 8/8 : WORKDIR /src\n ---> Running in 04fcb5c325af\n ---> Removed intermediate container 04fcb5c325af\n ---> 81efd0d61347\nSuccessfully built 81efd0d61347\nSuccessfully tagged paper2env/redfat:latest\nDEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n            Install the buildx component to build images with BuildKit:\n            https://docs.docker.com/go/buildx/\n",
+      "test_passed": false,
+      "diagnosis": "The Dockerfile is fine; the smoke test command was wrong. The test C source is written with the shell's `printf`, which treats the `%d` inside the C code as its own format conversion. With no argument it substitutes 0, so t.c became `printf(\"ok 0\\n\",p[0])`, which is exactly what the gcc warning echoes. RedFat rewrote that program correctly (2/2 patched) and the hardened binary ran and printed 'ok 0'. Nothing was wrong with RedFat or the build. The fix is to escape the percent sign as `%%d` so the C source really contains `%d`. The check is not weakened: it still requires 'ok 1' and a successful run under libredfat.so."
+    },
+    {
+      "iter": 2,
+      "ok": true,
+      "timed_out": false,
+      "log_tail": "Sending build context to Docker daemon  352.8kB\n\nStep 1/8 : FROM ubuntu:22.04\n ---> 4c738ec33362\nStep 2/8 : ENV DEBIAN_FRONTEND=noninteractive\n ---> Using cache\n ---> cfac36bcd8aa\nStep 3/8 : RUN apt-get update && apt-get install -y --no-install-recommends         build-essential g++ gcc make wget unzip xxd zlib1g-dev python3 ca-certificates file     && rm -rf /var/lib/apt/lists/*\n ---> Using cache\n ---> 8f65ffbad5bf\nStep 4/8 : COPY . /src\n ---> Using cache\n ---> 5eff7aa5d95c\nStep 5/8 : WORKDIR /src\n ---> Using cache\n ---> 87ddb160f775\nStep 6/8 : RUN chmod +x build.sh && ./build.sh\n ---> Using cache\n ---> 6c4bce1fdd6f\nStep 7/8 : ENV LD_LIBRARY_PATH=/src\n ---> Using cache\n ---> ec173224c127\nStep 8/8 : WORKDIR /src\n ---> Using cache\n ---> 81efd0d61347\nSuccessfully built 81efd0d61347\nSuccessfully tagged paper2env/redfat:latest\nDEPRECATED: The legacy builder is deprecated and will be removed in a future release.\n            Install the buildx component to build images with BuildKit:\n            https://docs.docker.com/go/buildx/\n",
+      "test_passed": true
+    }
+  ],
+  "smoke_test": {
+    "command": "cd /tmp && printf '#include <stdio.h>\\n#include <stdlib.h>\\nint main(){char*p=malloc(16);p[0]=1;printf(\"ok %%d\\\\n\",p[0]);free(p);return 0;}\\n' > t.c && gcc -O0 -o t t.c && /src/redfat t && LD_PRELOAD=/src/libredfat.so ./t.redfat",
+    "expect": "gcc compiles t.c without the format-extra-args warning, redfat writes /tmp/t.redfat (num_patched 2/2), and running ./t.redfat with libredfat.so preloaded prints 'ok 1' and exits with status 0.",
+    "exit_code": 0,
+    "timed_out": false,
+    "output_tail": "_,_|_|  \\__,_|\\__| BINARY HARDENING SYSTEM\n\nGenerated \"t.redfat\"\n\nUSAGE:\n\n\tThe output binary has been hardened with REDZONE and LOWFAT protection.\n\tTo use, run the binary as follows:\n\n\t    $ LD_PRELOAD=/src/install/libredfat.so ./t.redfat ...\n\n\tNote that the \"libredfat.so\" library must be LD_PRELOAD'ed, else the\n\toutput binary will refuse to run.\n\nok 1\nExecuting \"/src/install/e9tool\" -o \"t.redfat\" -M 'plugin(\"/src/install/RedFatPlugin.so\").match()' -P 'plugin(\"/src/install/RedFatPlugin.so\").patch()' --plugin=\"/src/install/RedFatPlugin.so\":-path=\"/src/install\" --plugin=\"/src/install/RedFatPlugin.so\":-Xlowfat=true --plugin=\"/src/install/RedFatPlugin.so\":-Xreads=false --plugin=\"/src/install/RedFatPlugin.so\":-Xwrites=true --plugin=\"/src/install/RedFatPlugin.so\":-Xstack=true --plugin=\"/src/install/RedFatPlugin.so\":-Xframe=true --plugin=\"/src/install/RedFatPlugin.so\":-Xsize=true --plugin=\"/src/install/RedFatPlugin.so\":-Xprofile=false --plugin=\"/src/install/RedFatPlugin.so\":-Oelim=true --plugin=\"/src/install/RedFatPlugin.so\":-Obatch=50 --plugin=\"/src/install/RedFatPlugin.so\":-Omerge=true --plugin=\"/src/install/RedFatPlugin.so\":-Oscratch=true --plugin=\"/src/install/RedFatPlugin.so\":-Oflags=true --plugin=\"/src/install/RedFatPlugin.so\":-Ostack=true --plugin=\"/src/install/RedFatPlugin.so\":-Oframe=false --plugin=\"/src/install/RedFatPlugin.so\":-Osysv=false  't' \nwarning : using `-Xlowfat=true' without `-Xallowlist-gen'/`-Xallowlist-use' may result in false error reports for some binaries\n",
+    "verdict": {
+      "passed": true,
+      "reason": "Exit code 0. gcc compiled without a visible format warning, redfat patched 2/2 instructions (100%) and generated t.redfat, and the hardened binary printed 'ok 1' under LD_PRELOAD. The only warning is an informational redfat note about -Xlowfat without an allowlist, which does not indicate a failure."
+    }
+  },
+  "failure": "",
+  "seconds": 156.9
+}
