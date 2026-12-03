@@ -78,16 +78,17 @@ with its two Python dependencies, `pypdf` and `anthropic`.
 `install.sh` does not install Docker, because this needs administrator rights and differs
 from system to system.
 
-On Linux, Docker's own script installs it:
+On Ubuntu or Debian, install it with `apt`:
 
 ```sh
-curl -fsSL https://get.docker.com -o get-docker.sh
-sudo sh get-docker.sh
+sudo apt-get update
+sudo apt-get install -y docker.io
 sudo usermod -aG docker $USER
 ```
 
 The last command lets you run `docker` without `sudo`. Log out and in again for it to take
-effect.
+effect. On another Linux distribution, follow the
+[Docker Engine guide](https://docs.docker.com/engine/install/).
 
 On macOS and Windows, install [Docker Desktop](https://docs.docker.com/get-started/get-docker/)
 and start it.
