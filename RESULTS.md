@@ -36,7 +36,9 @@ lacked the runtime dependencies, because the repository's `pyproject.toml` decla
 - Comparison: the model received the full text of the paper and the request below, once. It
   saw no repository files and got no build output back. Its Dockerfile was then built from an
   empty directory, and its command was run and judged in the same way as a smoke test of
-  `paper2env`.
+  `paper2env`. The script of the comparison is
+  [`scripts/chatbot_once.py`](scripts/chatbot_once.py). To repeat it for one paper, run
+  `python scripts/chatbot_once.py papers/pycg.pdf runs/chatbot_pycg` after the installation.
 
 ```
 Below is the text of a research paper. I want to try the software that this paper
