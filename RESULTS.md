@@ -20,7 +20,7 @@ which the same model was asked only once, as one would ask a chatbot.
 | **Passed** | 7 of 10 | 7 of 10 | 10 of 10 | | | |
 
 *Builds*, *Time* and *Image size* belong to the `paper2env` run. The times were measured while
-several runs shared the machine, and the sizes are those printed by `docker images`. The table
+all runs shared the machine, and the sizes are those printed by `docker images`. The table
 reports one run per paper. Because the LLM's answers vary, another run can need a different
 number of builds.
 
