@@ -207,8 +207,7 @@ Docker build. To run only some papers instead, pass one or more PDFs as argument
 sh run_samples.sh papers/e9patch.pdf papers/redfat.pdf
 ```
 
-The results of one full run, with the report and the Dockerfile of every paper, are in
-[`results/`](results/).
+The results of one full run on these ten papers are summarised in [RESULTS.md](RESULTS.md).
 
 ## Limitations
 
