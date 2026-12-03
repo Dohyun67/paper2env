@@ -14,6 +14,21 @@ finds the repository in the PDF, and then an LLM writes a Dockerfile and a short
 build or the test fails, the error goes back to the LLM, which corrects its answer. The result
 is therefore an image in which the software has actually run.
 
+## Features
+
+- **Starts from the PDF.** It finds the repository that the paper itself releases, among all
+  the URLs that the paper cites.
+- **Uses the project's own build files.** The LLM writes the Dockerfile and the test from the
+  README, the Makefile and the other build files of the repository.
+- **Repairs its own failures.** A failed build or test goes back to the LLM together with the
+  error, for up to five builds.
+- **Tests in a sandbox.** The smoke test runs without network access and with memory, CPU and
+  process limits.
+- **Keeps everything.** A run leaves a ready image, the Dockerfile, every build log, and a
+  report.
+- **Works with an API key or a subscription.** It reaches Claude through an Anthropic API
+  key, or through Claude Code if no key is set.
+
 ## How it works
 
 | Step | What happens | LLM |
@@ -24,7 +39,7 @@ is therefore an image in which the software has actually run.
 | 4. Plan | Write a Dockerfile and one smoke-test command that runs the tool's main function on a small input. | yes |
 | 5. Build | Run `docker build`. | no |
 | 6. Test | Run the smoke-test command in the image, without network access. | no |
-| 7. Judge | Decide from the output whether the test passed. | yes |
+| 7. Judge | Decide from the exit code and the output whether the test passed. | yes |
 | 8. Repair | If the build or the test failed, send the error back, get a corrected Dockerfile and test, and return to step 5. There are at most five builds. | yes |
 
 Each run ends with one of four results, which tell you how far it got:
