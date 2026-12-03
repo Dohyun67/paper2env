@@ -56,7 +56,8 @@ Each run ends with one of four results, which tell you how far it got:
 You need three things:
 
 - Python 3.10 or newer, and `git`.
-- Docker, installed and running.
+- Docker, installed and running. If you do not have it yet, see [Install Docker](#install-docker)
+  below.
 - Access to Claude, in one of two ways:
   - an Anthropic API key, set with `export ANTHROPIC_API_KEY=sk-ant-...`, or
   - [Claude Code](https://claude.com/claude-code), installed and logged in. `paper2env` uses
@@ -71,6 +72,31 @@ sh install.sh
 
 The script creates a virtual environment in `.venv` and installs `paper2env` into it, together
 with its two Python dependencies, `pypdf` and `anthropic`.
+
+### Install Docker
+
+`install.sh` does not install Docker, because this needs administrator rights and differs
+from system to system.
+
+On Linux, Docker's own script installs it:
+
+```sh
+curl -fsSL https://get.docker.com -o get-docker.sh
+sudo sh get-docker.sh
+sudo usermod -aG docker $USER
+```
+
+The last command lets you run `docker` without `sudo`. Log out and in again for it to take
+effect.
+
+On macOS and Windows, install [Docker Desktop](https://docs.docker.com/get-started/get-docker/)
+and start it.
+
+Then check that Docker works:
+
+```sh
+docker run --rm hello-world
+```
 
 ## Usage
 
